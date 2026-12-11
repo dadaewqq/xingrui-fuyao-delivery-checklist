@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>星瑞扶摇版 · 新车验车清单</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f0;
+      --card: #fffefa;
+      --ink: #182a2a;
+      --muted: #4d6060;
+      --line: #dbe1d9;
+      --accent: #1b6156;
+      --accent-light: #e6f1eb;
+      --warning: #783c20;
+      --warning-bg: #fbf0e5;
+      font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+    main { width: min(100% - 36px, 900px); margin: 36px auto 48px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.85rem, 6vw, 3.5rem); line-height: 1.15; letter-spacing: -.045em; }
+    h2 { font-size: 1.4rem; line-height: 1.35; }
+    .hero { padding: clamp(20px, 5vw, 48px); background: #163b36; color: #fffefa; border-radius: 20px; }
+    .model { color: #d0e7dc; font-size: .92rem; margin-bottom: 10px; }
+    .hero p:last-child { color: #e4efe9; margin-top: 14px; max-width: 55ch; }
+    .panel { padding: 18px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .controls { margin-top: 14px; }
+    .progress-line, .section-heading, .utility { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+    .progress-line strong { font-variant-numeric: tabular-nums; }
+    progress { width: 100%; height: 10px; margin-top: 10px; display: block; border: 0; border-radius: 99px; background: var(--accent-light); accent-color: var(--accent); overflow: hidden; }
+    progress::-webkit-progress-bar { background: var(--accent-light); }
+    progress::-webkit-progress-value { background: var(--accent); }
+    progress::-moz-progress-bar { background: var(--accent); }
+    .utility { margin-top: 12px; }
+    .hint, .section-count, .source, .field label, .item-note { color: var(--muted); font-size: .875rem; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { min-height: 40px; font: inherit; font-size: .86rem; color: var(--accent); font-weight: 650; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+    button:hover, nav a:hover { background: var(--accent-light); }
+    button[aria-pressed="true"] { background: var(--accent-light); border-color: var(--accent); }
+    :focus-visible { outline: 3px solid #317d70; outline-offset: 3px; }
+    nav { display: flex; gap: 6px 10px; flex-wrap: wrap; margin: 16px 0 24px; }
+    nav a { color: var(--accent); font-size: .9rem; padding: 6px 11px; border-radius: 7px; text-decoration: none; }
+    section { scroll-margin-top: 16px; }
+    .vehicle { display: grid; grid-template-columns: 1.8fr 1fr 1fr; gap: 12px; }
+    .field label { display: block; margin-bottom: 4px; }
+    .field input, textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; padding: 8px 10px; }
+    .stop { margin-top: 14px; background: var(--warning-bg); color: var(--warning); border: 1px solid #edd9c8; border-radius: 12px; padding: 13px 16px; }
+    .stop strong { display: block; margin-bottom: 2px; }
+    .stop p + p { margin-top: 5px; }
+    .quick-guide { margin: 14px 0 0; }
+    .quick-guide h2, .walkaround h3 { margin-bottom: 8px; }
+    .quick-guide ol, .quick-guide ul { margin: 8px 0 0; padding-left: 1.5em; }
+    .quick-guide li + li { margin-top: 4px; }
+    .check-section { margin-top: 28px; }
+    .section-heading { margin: 0 2px 9px; align-items: baseline; }
+    .items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .item + .item { border-top: 1px solid var(--line); }
+    .item > label { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; column-gap: 12px; cursor: pointer; padding: 13px 17px 4px; }
+    .item input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .item-title { font-size: 1rem; font-weight: 700; }
+    .item-priority { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid #edd9c8; border-radius: 5px; background: var(--warning-bg); color: var(--warning); font-size: .74rem; vertical-align: .08em; }
+    .item-note { padding: 0 17px 13px 53px; }
+    .measurements { margin: 0 17px 14px 53px; padding: 9px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+    .measurements legend { color: var(--accent); font-weight: 700; font-size: .875rem; padding: 0 7px 0 0; }
+    .record-help { margin-bottom: 8px; }
+    .record-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+    .record-field { min-width: 0; }
+    .record-result { display: block; margin-top: 3px; color: var(--accent); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .record-result[data-review] { color: var(--warning); }
+    .item:has(input:checked) { background: var(--accent-light); }
+    .item:first-child { border-radius: 13px 13px 0 0; }
+    .item:last-child { border-radius: 0 0 13px 13px; }
+    .date-guide { margin-top: 10px; }
+    .date-guide h3 { font-size: 1rem; margin-bottom: 6px; }
+    .date-guide p + p { margin-top: 7px; }
+    .date-guide code { font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+    .code-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0 5px; }
+    figure { margin: 0; }
+    .code-example { background: var(--accent-light); border-radius: 8px; padding: 8px 11px; }
+    .code-example code { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; }
+    .code-example figcaption { color: var(--muted); font-size: .86rem; }
+    .walkaround { margin-bottom: 10px; }
+    .walkaround-map { display: grid; grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); align-items: center; gap: 7px; margin: 8px 0; }
+    .zone { padding: 6px 8px; border-block-start: 2px solid #90b5a5; background: var(--accent-light); border-radius: 6px; font-size: .82rem; line-height: 1.45; }
+    .zone strong { display: block; color: var(--accent); }
+    .zone-front, .zone-rear { grid-column: 1 / -1; justify-self: center; text-align: center; }
+    .zone-front { grid-row: 1; }
+    .zone-rear { grid-row: 3; }
+    .zone-left { grid-column: 1; grid-row: 2; text-align: right; }
+    .zone-right { grid-column: 3; grid-row: 2; }
+    .car-outline { grid-column: 2; grid-row: 2; height: 104px; width: 51px; justify-self: center; border: 2px solid #49776c; border-radius: 22px 22px 15px 15px; background: #d3e5db; box-shadow: inset 0 0 0 5px var(--card); display: grid; place-items: center; }
+    .car-outline span { width: 29px; height: 48px; border: 2px solid #49776c; border-radius: 13px 13px 8px 8px; background: var(--card); }
+    .notes { margin-top: 28px; }
+    .notes p { margin: 5px 0 9px; }
+    textarea { min-height: 115px; resize: vertical; }
+    .source { margin: 18px 2px 0; }
+    .source a { color: var(--accent); margin-right: 12px; }
+    .print-value { display: none; }
+    @media (max-width: 560px) {
+      main { width: min(100% - 24px, 900px); margin-top: 12px; }
+      .hero { border-radius: 14px; }
+      .panel { padding: 14px; }
+      .vehicle { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .vehicle .field:first-child { grid-column: 1 / -1; }
+      nav { margin-bottom: 16px; }
+      nav a { padding-left: 7px; padding-right: 7px; }
+      .measurements { margin-left: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      :root { --ink: #000; --muted: #252525; --line: #ddd; }
+      body { background: white; font-size: 10pt; }
+      main { width: 100%; margin: 0; }
+      .hero { padding: 0 0 10px; border-radius: 0; background: white; color: #000; }
+      .hero .model, .hero p:last-child { color: #222; }
+      h1 { font-size: 24pt; }
+      .controls, nav, .source, .field input, textarea { display: none; }
+      .panel { padding: 8px; }
+      .print-value { display: block; min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .field .print-value { border-bottom: 1px solid #999; }
+      .notes .print-value { min-height: 4em; border: 1px solid #aaa; padding: 5px; }
+      .check-section, .notes { margin-top: 14px; }
+      .stop, .item, .date-guide, .walkaround { break-inside: avoid; }
+      .item[hidden] { display: list-item; }
+      .section-heading { break-after: avoid; }
+      .item > label { padding-top: 6px; }
+      .item-note { padding-bottom: 6px; }
+      .item input[type="checkbox"] { appearance: none; border: 1px solid #000; width: 14px; height: 14px; position: relative; }
+      .item input[type="checkbox"]:checked::after { content: "✓"; position: absolute; inset: -5px 0 0 1px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="model">2026 款星瑞全新东方曜 · 1.5TD 扶摇版</p>
+      <h1>新车验车清单</h1>
+      <p>对着实际要交付的那台车检查。尽量在白天、车身干燥时验，提前留好举升工位和冷启动条件。</p>
+    </header>
+
+    <div class="panel controls">
+      <div class="progress-line">
+        <strong id="progress-text" role="status">正在准备清单</strong>
+        <div class="buttons">
+          <button type="button" id="priority-filter" aria-pressed="false" aria-controls="checklist">只看重点</button>
+          <button type="button" id="print">打印清单</button>
+          <button type="button" id="reset">清空记录</button>
+        </div>
+      </div>
+      <progress id="progress" aria-label="验车进度" value="0" max="1"></progress>
+      <div class="utility">
+        <p class="hint" id="storage-status"></p>
+        <p class="hint">核查通过后打勾，异常和未测项记在备注里。</p>
+      </div>
+    </div>
+
+    <nav aria-label="验车清单目录" id="nav"></nav>
+
+    <div class="panel vehicle" aria-label="车辆记录">
+      <div class="field">
+        <label for="vin">VIN 车架号</label>
+        <input id="vin" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <span class="print-value" data-print-for="vin"></span>
+      </div>
+      <div class="field">
+        <label for="made">整车制造年月</label>
+        <input id="made" placeholder="例：2026-11" autocomplete="off">
+        <span class="print-value" data-print-for="made"></span>
+      </div>
+      <div class="field">
+        <label for="odo">仪表总里程（km）</label>
+        <input id="odo" inputmode="decimal" autocomplete="off">
+        <span class="print-value" data-print-for="odo"></span>
+      </div>
+    </div>
+
+    <aside class="stop">
+      <strong>遇到这些情况，先暂停签收和开走</strong>
+      <p>VIN 或版本不符、结构件变形、疑似进水、油液明显渗漏、轮胎鼓包、安全系统持续报警、制动或转向异常。拍下现象和车架号，请门店检查并复验。</p>
+      <p>发现补漆、换件或里程存疑，先看对应 VIN 的工单和解释。页面标有「重点」的项目优先核查。</p>
+    </aside>
+
+    <section class="panel quick-guide" id="quick-guide" aria-labelledby="quick-heading">
+      <h2 id="quick-heading">到店按这个顺序查</h2>
+      <ol>
+        <li><strong>锁定交付车。</strong>先拍 VIN、铭牌和总里程，对随车资料和交付前检查记录。</li>
+        <li><strong>先静态，再启动。</strong>先验干车漆面、内饰、四轮和底盘。车衣安排在原车验完后，其他加装也要单独复查。</li>
+        <li><strong>冷启动并试功能。</strong>看持续报警、实测扶摇版配置。条件允许再用这台车低速试制动、转向和换挡。</li>
+        <li><strong>记录异常再签收。</strong>同一处拍远景定位和近照，记位置、现象、VIN 和复验结果。</li>
+      </ol>
+    </section>
+
+    <section class="panel quick-guide" id="pitfalls" aria-labelledby="pitfalls-heading">
+      <h2 id="pitfalls-heading">容易踩的坑</h2>
+      <ul>
+        <li><strong>拿展车验、交付另一台。</strong>换了 VIN，就按新交付车重新验。</li>
+        <li><strong>只看「PDI 合格」几个字。</strong>如果怀疑运输损伤或换件，追问对应 VIN 的工单、部位、原因和复验结果。</li>
+        <li><strong>说以后处理，却先让你签「无异议」。</strong>把未测和待处理项写到交接记录，双方确认并留一份。安全相关异常先停交付。</li>
+        <li><strong>拿单个日期、漆膜数或里程下结论。</strong>用实物痕迹和同一 VIN 的记录交叉核对。接近月末的部件日期先核对精度。</li>
+      </ul>
+    </section>
+
+    <div id="checklist"></div>
+
+    <template id="date-guide">
+      <aside class="panel date-guide" aria-labelledby="date-guide-heading">
+        <h3 id="date-guide-heading">日期码怎么算</h3>
+        <p><strong>整车 · 先看铭牌的制造年月</strong>。例如 7 月制造、12 月交付，按月份约隔 <strong>5 个月</strong>。铭牌只写年月时，只能估算。合格证发证日期和销售年款各有含义，核对时看清字段名。</p>
+        <p><strong>玻璃 · 单排年份数字加一组同样大小的点</strong>。确认是这种 1～6 点的编码，再按图算。年份只写末位时，结合整车制造年月确认。</p>
+        <div class="code-examples" aria-label="日期码示意">
+          <figure class="code-example"><code aria-label="三个点在数字六左边">•••6</code><figcaption>玻璃左点 · 7 − 3 = 4 月</figcaption></figure>
+          <figure class="code-example"><code aria-label="三个点在数字六右边">6•••</code><figcaption>玻璃右点 · 13 − 3 = 10 月</figcaption></figure>
+          <figure class="code-example"><code>3526</code><figcaption>轮胎日期尾码 · 2026 年第 35 周</figcaption></figure>
+        </div>
+        <p><strong>玻璃 · 已确认是「季度＋季内月份」的大小点编码</strong>。小点数是第几季度，大点数是季度内第几个月。月份 = <strong>（季度 − 1）× 3 ＋ 季度内月份</strong>。例如 3 小点、2 大点是 8 月。遇到两排点、字母周围有点或不确定格式时，先拍完整标识，请门店按该厂家的规则查。玻璃上的 <code>3C</code>、<code>E</code>、<code>DOT</code> 认证标记和日期分开看。</p>
+        <p><strong>轮胎 · 找胎侧完整 DOT 的末尾四位</strong>。前两位是周，后两位是年，日期可能在内侧。整车月份与轮胎周数在月末月初可能重叠。确认部件日期明显晚于整车制造，再核对换件记录和拆装痕迹。</p>
+      </aside>
+    </template>
+
+    <template id="walkaround-guide">
+      <figure class="panel walkaround" aria-labelledby="walkaround-heading">
+        <h3 id="walkaround-heading">绕车最容易漏看的位置</h3>
+        <div class="walkaround-map">
+          <div class="zone zone-front"><strong>车头</strong>保险杠角、灯缝、机盖前缘</div>
+          <div class="zone zone-left"><strong>左侧</strong>门边、门槛、左轮内侧</div>
+          <div class="car-outline" aria-hidden="true"><span></span></div>
+          <div class="zone zone-right"><strong>右侧</strong>门边、门槛、右轮内侧</div>
+          <div class="zone zone-rear"><strong>车尾</strong>尾门接缝、后杠下沿、后备箱底槽</div>
+        </div>
+        <figcaption class="hint">俯视位置示意。车顶斜看反光，底部进工位由技师举升。</figcaption>
+      </figure>
+    </template>
+
+    <section id="notes" class="panel notes" aria-labelledby="notes-heading">
+      <h2 id="notes-heading"><label for="note">异常和未测项</label></h2>
+      <p class="hint" id="note-hint">记具体位置、现象、店方说明和复验结果。也可以记四轮和玻璃的日期。</p>
+      <textarea id="note" aria-describedby="note-hint" placeholder="例如：右后门把手下方有一道划痕，已拍照，待复验。"></textarea>
+      <div class="print-value" data-print-for="note"></div>
+    </section>
+
+    <footer class="source">
+      <a href="https://preface.geely.com/preface">吉利星瑞配置表</a>
+      <a href="https://qxzh.samr.gov.cn/qxzh/qxxxcx/samr/web.jsp">官方 VIN 召回查询</a>
+      <a href="https://www.cada.cn/Content/Editor/net/upload/6363320720634650009135134.pdf#page=10">交付前检查参考表</a>
+      <a href="https://www.suzhou.gov.cn/szsrmzf/mszx/202603/b60a9b52272a485b99105bf21343d944.shtml">苏州市场监管与消保委提车提示</a>
+      <a href="https://scjdglj.ordos.gov.cn/zwgk_140666/fdzdgknr/xfts_140670/202303/t20230323_1860679.html">验车签字提示</a>
+      <a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6be7658b4a754005b6c6c25f137076ee.html">家用汽车三包规定</a>
+      <a href="https://pdicar.com/news/2026/3/952503381635633152">玻璃日期码说明</a>
+      <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol7/xhtml/CFR-2025-title49-vol7-sec574-5.html">DOT 日期码与周计算规则</a>
+    </footer>
+    <noscript><p class="stop">请允许浏览器运行此文件内的 JavaScript，以显示并勾选清单。</p></noscript>
+  </main>
+
+  <script>
+    const sections = [
+      {
+        id: 'identity', title: '车辆身份与日期', items: [
+          ['vin-match', '核对 17 位 VIN 与车辆资料', '看前挡下方、整车铭牌及车身打刻，请店员指出打刻位置。和合格证、产品一致性证书、三包凭证及 PDI 单逐位对。号码不符、打刻区有打磨重涂，先停。'],
+          ['version', '核对版本与颜色', '确认是 2026 款全新东方曜 1.5TD 扶摇版，核对外漆和内饰。合格证可能只写工厂车型型号，请门店用 VIN 调出销售版本，再实测扶摇版配置。'],
+          ['build-date', '拍整车制造铭牌', '拍清制造年月和 VIN，与三包凭证所列生产日期核对，计算见下方。停放较久时，问入库和维护情况，重点复查电瓶、轮胎和刹车状态。'],
+          ['tire-date', '记录四条轮胎的生产周', 'DOT 日期码尾四位如 3526，代表 2026 年第 35 周。可能在胎侧内侧。批次相差几周很常见，明显晚于整车制造时请确认日期精度、是否换过及原因。'],
+          ['glass-date', '核对前后挡、门窗和天窗玻璃', '拍玻璃角落的标识。不同厂商编码规则可能不同，批次无需一致。若某块确认明显晚于整车制造，同时有胶线不齐、饰条撬痕或残留碎玻璃，请查换件记录。'],
+          ['mileage', '读 ODO 总里程，和 PDI 记录比对', '拍总里程，别记成可清零的 Trip。例：PDI 9 km、交车 26 km，期间增加 17 km。调拨和检查会产生里程；若读数反而低于记录、差额解释不清，或踏板、座椅有明显磨损，核实使用和维修记录。'],
+          ['pdi', '查交付前检查、修复与召回', '看同一 VIN 的 PDI 日期、里程和异常备注。记录日期若早于生产或晚于实际交车，让店方解释。问有没有运输损伤、补漆、钣金、换件，核对对应工单和召回处理结果。']
+        ]
+      },
+      {
+        id: 'exterior', title: '外观、四轮与底盘', items: [
+          ['paint', '干车斜看漆面，重点找返修线索', '绕车先看颜色，再沿反光看凹陷。车顶也要看，保护膜遮挡处请门店揭开查验。重点看门边、保险杠角、门槛、机盖前缘及胶条旁有无飞漆、打磨纹、漆边。漆膜仪只比较同材质的对应位置，结合其他痕迹判断。'],
+          ['body-gaps', '接缝、螺丝和密封胶要一起看', '比较机盖、翼子板、大灯、车门和尾盖左右接缝。检查可见螺丝破漆、垫圈错位、边缘密封胶。单独一处螺丝痕先问原因；多处拆装痕加缝隙不齐，转钣金技师核验。'],
+          ['glass-lights', '玻璃、灯罩、后视镜和摄像头', '斜看前挡的裂纹和石击点。检查灯内积水、镜壳松动和摄像头外盖损伤。'],
+          ['tires', '查胎侧、轮圈与冷胎胎压', '看四轮内外胎侧的鼓包、割伤，胎面有无钉子或修补，轮圈是否变形。胎侧规格对照随车资料；冷胎按门框标识核对前后轮。例如 230 kPa = 2.30 bar，数字只是换算示例。'],
+          ['underbody', '举升查托底、变形和渗漏', '请技师指前护板、油底壳和变速箱壳、举升点、底板、副车架和悬架。找新鲜刮痕、凹陷、破裂和油滴，确认伤在护板还是结构件。若该车使用运输限位块，请技师确认已按厂家要求拆除。'],
+          ['brakes', '区分刹车盘浮锈和异常制动', '停放后薄而均匀的浮锈可见于新车。明显凹坑、深沟，或轻柔制动后仍明显抖动、有持续金属摩擦声，请技师复检。制动力异常时停止试车。'],
+          ['fluids', '冷车查发动机舱和油液', '平地冷车，请技师按手册查机油、冷却液和制动液，再看接头周围是否有油湿，启动后有无新滴漏。开空调后清水滴落通常是冷凝水；有颜色、油膜、燃油味或来源不清时请技师确认。热车别开冷却液盖。'],
+          ['battery', '12V 蓄电池和端子', '检查固定、端子腐蚀和启动表现。停放时间较长、启动拖沓时，请技师用电瓶检测仪出结果，必要时处理后复测。'],
+          ['water', '掀脚垫和后备箱盖板查进水', '用手电看尾厢底槽边角、脚垫下面、座椅轨道和安全带拉到底的布面。找水线、泥沙、霉味和异常锈蚀。多处同时出现，暂停交付，请技师查进水来源。']
+        ]
+      },
+      {
+        id: 'cabin', title: '冷启动与扶摇版功能', items: [
+          ['start', '冷启动，拍启动前后的仪表', '在通风处请店员当面启动。通电自检短暂亮灯常见；发动后若机油压力、制动、气囊、ABS、发动机等异常警告持续或反复出现，请技师读取并记录故障，再查明原因复验。持续异响或明显抖动也要留证。'],
+          ['radar', '前泊车雷达', '让店员在安全空地用固定障碍物低速演示，确认有声音和距离提示。别让人站在车头当障碍物。'],
+          ['camera', '540° 影像和透明底盘', '让店员演示四路画面，检查镜头清晰、图像方向和显示是否正常，再低速移动演示透明底盘。'],
+          ['seats', '主副驾分别试座椅加热和通风', '两张前座分别打开加热、通风，各运行一会儿。试主驾电动调节、副驾手动调节、座椅滑轨以及后排靠背锁止。'],
+          ['climate', '空调、除雾和 AQS', '试制冷、制热、左右温区、风量、后排出风口和前后挡除雾，请销售演示 AQS 的界面或设置。'],
+          ['doors', '车门、门锁和后备箱', '逐扇试内外拉手、中控锁、后门儿童锁及后备箱开合，留意卡滞和异常摩擦。'],
+          ['windows', '车窗、后视镜、天窗与遮阳帘', '四个窗逐一升降，两侧后视镜分别调节、折叠。天窗和遮阳帘完整开合一遍，别用手试防夹。'],
+          ['switches', '灯光、雨刮和喇叭', '一人操作、一人在车外看。试近远光、转向、双闪、制动灯、倒车灯和喇叭。先喷水再试雨刮各挡。'],
+          ['infotainment', '车机、蓝牙、音响和接口', '试中控触屏边角、蓝牙通话、扬声器和 USB／Type-C。黑屏、重启、异常卡死或已绑定他人账号，现场核实。'],
+          ['belts', '安全带与电子驻车', '五个座位逐个拉出、插扣、松开，确认回收顺畅。请店员演示电子驻车和 Auto Hold。'],
+          ['keys', '按清单逐把测试钥匙', '逐把核对解锁、闭锁和启动车辆，确认应配钥匙都在。'],
+          ['equipment', '随车件与已安装设备', '按随车清单点验牵引环、警示牌、工具、备胎或补胎套件等应配物品。若已经装行车记录仪，实际录制并回放一段，看走线和饰板复位。'],
+          ['drive', '用待交付车低速复核制动、转向和换挡', '场地允许时，踩住刹车、停稳再切 D/R。低速起步、倒车、轻柔制动，留意持续顿挫抖动、明显跑偏或制动力异常。试驾车演示只能参考；交付车没测就标未测。']
+        ]
+      },
+      {
+        id: 'review', title: '复查与留档', items: [
+          ['photo', '拍照留档', '保留 VIN、整车铭牌、ODO、四轮日期、底盘和异常近照。可以拍从 VIN 到仪表、再到绕车一圈的连续视频。'],
+          ['explained', '逐项核实异常与处理结果', '疑似补漆、拆装、换件或里程偏高，请门店说明时间、部位、原因、处理经过和对应工单。有复验条件时按同样方法重测。'],
+          ['documents', '交车时核对随车资料', '按同一 VIN 核对合格证、一致性证书、三包凭证，确认能查看车辆使用说明和维修保养资料，再按清单点收随车物品。'],
+          ['handover', '在检查单上写清未测项与瑕疵', '写清位置、现象、处理和复验状态。例如「右后门把手下约 10 厘米有划痕，已拍照，待复验」。双方确认并留一份记录，再签相应项目。']
+        ]
+      }
+    ];
+
+    const storageKey = 'xingrui-fuyao-delivery-checklist-v1';
+    const priorityItems = new Set([
+      'vin-match', 'build-date', 'tire-date', 'glass-date', 'mileage', 'pdi',
+      'paint', 'body-gaps', 'tires', 'underbody', 'brakes', 'fluids', 'water',
+      'start', 'radar', 'camera', 'seats', 'drive', 'documents', 'handover'
+    ]);
+    const wheels = [['lf', '左前'], ['rf', '右前'], ['lr', '左后'], ['rr', '右后']];
+    const panes = [
+      ['windshield', '前挡'], ['rear-window', '后挡'], ...wheels.map(([key, side]) => [key, side + '门']),
+      ['sunroof', '天窗']
+    ];
+    const recordGroups = {
+      'build-date': {
+        label: '记录交车年月',
+        help: '用页首的整车制造年月比对。只有年月时，结果是月份差。',
+        records: [['delivery-month', '交车年月', '例：2026-12', 'text', deliveryGap]]
+      },
+      'glass-date': {
+        label: '实车玻璃日期码',
+        help: '单排点可输入键盘句点，例如 ...6 或 6...。确认是大小点季度编码时，用 6/3/2 输入「年份/小点数/大点数」。其他格式直接记录，现场核实。',
+        records: panes.map(([key, name]) => ['glass-' + key, name, '例：...6', 'text', decodeGlass])
+      },
+      'tire-date': {
+        label: '实车轮胎日期码',
+        help: '抄胎侧完整 DOT 末尾四位。日期可能印在内侧。按 2000 年及以后的轮胎换算。',
+        records: wheels.map(([key, name]) => ['dot-' + key, name + '轮', '例：3526', 'numeric', decodeTire])
+      },
+      mileage: {
+        label: '记录 PDI 里程',
+        help: '填写检查单上的总里程，用页首的交车总里程减去它。',
+        records: [['pdi-odo', 'PDI 里程（km）', '例：9', 'decimal', mileageGap]]
+      },
+      tires: {
+        label: '记录实测冷胎胎压',
+        help: '填 kPa 读数，自动换成 bar。目标值看实车门框标签。',
+        records: wheels.map(([key, name]) => ['pressure-' + key, name + '轮（kPa）', '例：230', 'decimal', pressureInBar])
+      }
+    };
+    const calculations = [];
+    const progress = document.getElementById('progress');
+    const progressText = document.getElementById('progress-text');
+    const storageStatus = document.getElementById('storage-status');
+    const checklist = document.getElementById('checklist');
+    const nav = document.getElementById('nav');
+    const priorityFilter = document.getElementById('priority-filter');
+
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function addLink(id, title) {
+      const link = element('a', '', title);
+      link.href = '#' + id;
+      nav.append(link);
+    }
+
+    function makeMeasurements(id, { label, help, records }) {
+      const group = element('fieldset', 'measurements');
+      const hint = element('p', 'hint record-help', help);
+      const grid = element('div', 'record-grid');
+      hint.id = 'help-' + id;
+      group.setAttribute('aria-describedby', hint.id);
+      for (const [key, caption, placeholder, inputMode, calculate] of records) {
+        const field = element('div', 'field record-field');
+        const label = element('label', '', caption);
+        const input = element('input');
+        const output = element('output', 'record-result');
+        const printed = element('span', 'print-value');
+        label.htmlFor = key;
+        input.id = key;
+        input.placeholder = placeholder;
+        input.inputMode = inputMode;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.dataset.record = '';
+        output.htmlFor.add(key);
+        printed.dataset.printFor = key;
+        field.append(label, input, printed, output);
+        grid.append(field);
+        calculations.push({ input, output, calculate });
+      }
+      group.append(element('legend', '', label), hint, grid);
+      return group;
+    }
+
+    function makeItem([id, title, detail]) {
+      const row = element('li', 'item');
+      const label = element('label');
+      const checkbox = element('input');
+      const note = element('p', 'item-note', detail);
+      checkbox.type = 'checkbox';
+      checkbox.id = 'check-' + id;
+      note.id = 'detail-' + id;
+      checkbox.setAttribute('aria-describedby', note.id);
+      const itemTitle = element('span', 'item-title', title);
+      if (priorityItems.has(id)) itemTitle.append(element('span', 'item-priority', '重点'));
+      label.append(checkbox, itemTitle);
+      row.append(label, note);
+      if (recordGroups[id]) row.append(makeMeasurements(id, recordGroups[id]));
+      return row;
+    }
+
+    addLink('quick-guide', '到店流程');
+    addLink('pitfalls', '容易踩的坑');
+    for (const { id, title, items } of sections) {
+      addLink(id, title);
+      const section = element('section', 'check-section');
+      section.id = id;
+      const heading = element('h2', '', title);
+      heading.id = 'heading-' + id;
+      section.setAttribute('aria-labelledby', heading.id);
+      const header = element('div', 'section-heading');
+      const count = element('span', 'section-count');
+      count.id = 'count-' + id;
+      header.append(heading, count);
+      const list = element('ul', 'items');
+      list.append(...items.map(makeItem));
+      section.append(header, list);
+      checklist.append(section);
+    }
+    document.getElementById('identity').append(document.getElementById('date-guide').content.cloneNode(true));
+    document.querySelector('#exterior .items').before(document.getElementById('walkaround-guide').content.cloneNode(true));
+    addLink('notes', '异常和未测项');
+
+    const fields = ['vin', 'made', 'odo', 'note'].map(id => document.getElementById(id));
+    fields.push(...checklist.querySelectorAll('input[data-record]'));
+    const printValues = [...document.querySelectorAll('[data-print-for]')];
+    const checkboxes = [...checklist.querySelectorAll('input[type=checkbox]')];
+    const sectionProgress = sections.map(({ id }) => ({
+      label: document.getElementById('count-' + id),
+      inputs: [...document.getElementById(id).querySelectorAll('input[type=checkbox]')]
+    }));
+    progress.max = checkboxes.length;
+
+    function readMonth(raw) {
+      const match = raw.normalize('NFKC').trim().match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*月?$/);
+      if (!match) return null;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      if (year < 1900 || year > 2099 || month < 1 || month > 12) return null;
+      return { year, month };
+    }
+
+    function monthIndex({ year, month }) {
+      return year * 12 + month - 1;
+    }
+
+    function result(message, review = false) {
+      return { message, review };
+    }
+
+    function deliveryGap(value, made) {
+      const delivery = readMonth(value);
+      if (!delivery) return result('请填年月，例如 2026-12。', true);
+      if (!made) return result('填好页首的制造年月后可比对。');
+      const months = monthIndex(delivery) - monthIndex(made);
+      if (months < 0) return result('交车年月早于制造年月，请核对。', true);
+      return result(months === 0 ? '与制造年月同月。' : '按月份差计，距整车制造约 ' + months + ' 个月。');
+    }
+
+    function decodeGlass(value, made) {
+      const code = value.replace(/\s/g, '').replace(/[•·●。]/g, '.');
+      const left = code.match(/^(\.{1,6})(\d{1,2}|\d{4})$/);
+      const right = code.match(/^(\d{1,2}|\d{4})(\.{1,6})$/);
+      const quarter = code.match(/^(\d{1,2}|\d{4})\/([1-4])\/([1-3])$/);
+      let yearCode;
+      let month;
+      if (left) {
+        yearCode = left[2];
+        month = 7 - left[1].length;
+      } else if (right) {
+        yearCode = right[1];
+        month = 13 - right[2].length;
+      } else if (quarter) {
+        yearCode = quarter[1];
+        month = (Number(quarter[2]) - 1) * 3 + Number(quarter[3]);
+      } else {
+        return result('已记录原码。自动识别 …6、6… 或 6/3/2 这类格式，其他编码请现场核对。', true);
+      }
+
+      let year = Number(yearCode);
+      const inferred = yearCode.length < 4;
+      if (inferred) {
+        if (!made) return result(month + ' 月 · 年份尾号 ' + yearCode + '，请对照整车铭牌。');
+        const cycle = 10 ** yearCode.length;
+        const offset = ((year - made.year) % cycle + cycle) % cycle;
+        if (offset * 2 === cycle) return result(month + ' 月 · 年份尾号 ' + yearCode + '，请核对完整年份。');
+        year = made.year + (offset * 2 < cycle ? offset : offset - cycle);
+      }
+      if (year < 1900 || year > 2099) return result('年份超出可换算范围，请核对原码。', true);
+      const date = year + ' 年 ' + month + ' 月' + (inferred ? '（年份按铭牌推定）' : '');
+      const later = made && monthIndex({ year, month }) > monthIndex(made);
+      return later ? result(date + ' · 晚于整车制造月份，请核对编码及换件记录。', true) : result(date);
+    }
+
+    function firstDotWeek(year) {
+      const januaryFirst = new Date(Date.UTC(year, 0, 1));
+      return januaryFirst.getTime() + ((7 - januaryFirst.getUTCDay()) % 7) * 86400000;
+    }
+
+    function dayLabel(timestamp) {
+      return new Date(timestamp).toISOString().slice(0, 10);
+    }
+
+    function decodeTire(value, made) {
+      const code = value.replace(/\s/g, '').match(/^(?:DOT)?(\d{2})(\d{2})$/i);
+      if (!code) return result('请输入 DOT 日期尾码的四位数字。', true);
+      const week = Number(code[1]);
+      const year = 2000 + Number(code[2]);
+      const start = firstDotWeek(year) + (week - 1) * 7 * 86400000;
+      if (week < 1 || start >= firstDotWeek(year + 1)) return result('这一年的 DOT 周数无效，请核对。', true);
+      const end = start + 6 * 86400000;
+      const date = year + ' 年第 ' + week + ' 周 · ' + dayLabel(start) + ' 至 ' + dayLabel(end);
+      const later = made && start >= Date.UTC(made.year, made.month, 1);
+      return later ? result(date + ' · 整周晚于整车制造月份，请核对编码及换件记录。', true) : result(date);
+    }
+
+    function readNumber(value) {
+      const match = value.normalize('NFKC').trim().match(/^\d+(?:\.\d+)?$/);
+      if (!match) return null;
+      const number = Number(match[0]);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function mileageGap(value, made, odo) {
+      const pdi = readNumber(value);
+      if (pdi === null) return result('请输入 PDI 里程数字。', true);
+      if (odo === null) return result('填好页首的总里程后可比对。');
+      const gap = Number((odo - pdi).toFixed(3));
+      if (gap < 0) return result('交车里程比 PDI 少 ' + Math.abs(gap) + ' km，请核对两次总里程。', true);
+      return result('交车总里程 − PDI 里程 = ' + gap + ' km。');
+    }
+
+    function pressureInBar(value) {
+      const pressure = readNumber(value);
+      if (pressure === null || pressure <= 0) return result('请输入 kPa 数字，例如 230。', true);
+      if (pressure < 10) return result('请确认单位。若仪表显示 2.30 bar，在这里填 230 kPa。', true);
+      return result(pressure + ' kPa = ' + (pressure / 100).toFixed(2) + ' bar');
+    }
+
+    function load() {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (!stored) return;
+        const record = JSON.parse(stored);
+        const completed = new Set(Array.isArray(record?.checked) ? record.checked : []);
+        for (const input of checkboxes) input.checked = completed.has(input.id);
+        for (const field of fields) {
+          const value = record?.fields?.[field.id];
+          if (typeof value === 'string') field.value = value;
+        }
+      } catch {
+        storageStatus.textContent = '未能读取本地记录。';
+      }
+    }
+
+    function render() {
+      const completed = checkboxes.filter(input => input.checked).length;
+      progress.value = completed;
+      progressText.textContent = '已核查 ' + completed + ' / ' + checkboxes.length + ' 项';
+      for (const { label, inputs } of sectionProgress) {
+        const count = inputs.filter(input => input.checked).length;
+        label.textContent = count + ' / ' + inputs.length + ' 项';
+      }
+      for (const output of printValues) {
+        output.textContent = document.getElementById(output.dataset.printFor).value;
+      }
+      const made = readMonth(document.getElementById('made').value);
+      const odo = readNumber(document.getElementById('odo').value);
+      for (const { input, output, calculate } of calculations) {
+        const value = input.value.normalize('NFKC').trim();
+        const reading = value ? calculate(value, made, odo) : result('');
+        if (output.value !== reading.message) output.value = reading.message;
+        output.toggleAttribute('data-review', reading.review);
+      }
+    }
+
+    function save() {
+      const record = {
+        checked: checkboxes.filter(input => input.checked).map(input => input.id),
+        fields: Object.fromEntries(fields.map(field => [field.id, field.value]))
+      };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(record));
+        storageStatus.textContent = '记录保存在当前浏览器。';
+      } catch {
+        storageStatus.textContent = '当前浏览器无法保存这份记录，关闭网页前可打印。';
+      }
+    }
+
+    load();
+    render();
+    if (!storageStatus.textContent) storageStatus.textContent = '勾选和备注会尝试保存到当前浏览器。';
+
+    priorityFilter.addEventListener('click', () => {
+      const onlyPriority = priorityFilter.getAttribute('aria-pressed') === 'false';
+      priorityFilter.setAttribute('aria-pressed', String(onlyPriority));
+      for (const input of checkboxes) {
+        input.closest('.item').hidden = onlyPriority && !priorityItems.has(input.id.slice('check-'.length));
+      }
+    });
+
+    checklist.addEventListener('change', event => {
+      if (event.target.type !== 'checkbox') return;
+      render();
+      save();
+    });
+    for (const field of fields) {
+      field.addEventListener('input', () => {
+        render();
+        save();
+      });
+    }
+    document.getElementById('print').addEventListener('click', () => window.print());
+    document.getElementById('reset').addEventListener('click', () => {
+      if (!window.confirm('清空这台车的勾选、车辆信息和备注？')) return;
+      for (const input of checkboxes) input.checked = false;
+      for (const field of fields) field.value = '';
+      render();
+      save();
+    });
+  </script>
+</body>
+</html>
